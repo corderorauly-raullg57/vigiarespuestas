@@ -1,0 +1,889 @@
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root{
+    --bg:#0b141a; --bg2:#111b21; --card:#1f2c34; --card2:#23333d;
+    --line:#2f3f49; --txt:#e9edef; --mut:#8696a0; --green:#25d366;
+    --green-d:#128c4b; --red:#ff4d5e; --amber:#ffb020; --blue:#53bdeb;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{
+    text-align:left !important; margin:0 !important; padding:0 !important;
+    background:var(--bg); color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+    min-height:100vh;
+  }
+  #app{max-width:480px; margin:0 auto; min-height:100vh; background:var(--bg);
+    border-left:1px solid #1a242c; border-right:1px solid #1a242c;
+    padding-bottom:92px; position:relative}
+  header.top{
+    position:sticky; top:0; z-index:30; background:rgba(17,27,33,.96);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+    padding:12px 14px 10px;
+  }
+  .brand{display:flex; align-items:center; gap:10px}
+  .logo{width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+    background:linear-gradient(135deg,#25d366,#128c4b); font-size:22px; flex:0 0 40px}
+  .brand h1{font-size:15px; margin:0; line-height:1.15}
+  .brand small{color:var(--mut); font-size:11.5px}
+  .statusPill{margin-left:auto; display:flex; align-items:center; gap:7px;
+    background:#0d1a12; border:1px solid #1f4d33; color:#7bf0a4;
+    font-size:11.5px; font-weight:700; padding:7px 10px; border-radius:999px; white-space:nowrap}
+  .statusPill.off{background:#221016; border-color:#5c2230; color:#ff9aa5}
+  .dot{width:9px; height:9px; border-radius:50%; background:#2ee06f; box-shadow:0 0 8px #2ee06f}
+  .statusPill.off .dot{background:var(--red); box-shadow:0 0 8px var(--red)}
+  main{padding:14px 12px 8px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:12px}
+  .card h2{font-size:13px; margin:0 0 4px; letter-spacing:.4px; text-transform:uppercase; color:var(--mut)}
+  .card h3{margin:0 0 8px; font-size:16px}
+  .mut{color:var(--mut)} .small{font-size:12px} .tiny{font-size:11px}
+  .row{display:flex; gap:8px; align-items:center}
+  .grow{flex:1} .wrap{flex-wrap:wrap}
+  .btn{border:0; border-radius:12px; padding:12px 14px; font-weight:800; font-size:14px;
+    cursor:pointer; color:#062b16; background:var(--green); width:100%}
+  .btn:active{transform:scale(.99)}
+  .btn.ghost{background:#2a3942; color:var(--txt); border:1px solid var(--line)}
+  .btn.danger{background:#3a1420; color:#ff8d99; border:1px solid #6b2432}
+  .btn.blue{background:#0e2a38; color:#7fd4f7; border:1px solid #1d4b63}
+  .btn.amber{background:#3a2a08; color:#ffcf7d; border:1px solid #6b4d14}
+  .btn.sm{padding:8px 10px; font-size:12.5px; border-radius:10px; width:auto}
+  .btn.big{padding:16px; font-size:16px; border-radius:16px}
+  .btn.off{background:#2a3942; color:#9fb0ba}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .grid4{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .stat{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:10px 8px; text-align:center}
+  .stat b{display:block; font-size:19px} .stat span{font-size:10.5px; color:var(--mut)}
+  input,select,textarea{width:100%; background:#0d181f; border:1px solid var(--line);
+    color:var(--txt); border-radius:11px; padding:11px 12px; font-size:14px; outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--green)}
+  label.lbl{display:block; font-size:12px; color:var(--mut); margin:10px 0 5px; font-weight:700}
+  .contact{display:flex; gap:10px; align-items:center; background:var(--bg2);
+    border:1px solid var(--line); border-radius:14px; padding:10px; margin-bottom:8px}
+  .avatar{width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+    font-weight:900; font-size:18px; flex:0 0 44px; background:#31424d; color:#fff}
+  .contact .nm{font-weight:800; font-size:14px}
+  .contact .nb{font-size:12px; color:var(--mut)}
+  .tag{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px; display:inline-block}
+  .tag.on{background:#0f3a22; color:#6ff09c; border:1px solid #1f6b41}
+  .tag.off{background:#2b1419; color:#ff9aa5; border:1px solid #5c2230}
+  .tag.ign{background:#2a2f33; color:#aebac1; border:1px solid #3b4a54}
+  .tag.warn{background:#3a2a08; color:#ffcf7d; border:1px solid #6b4d14}
+  .iconBtn{border:1px solid var(--line); background:#22303a; color:var(--txt);
+    border-radius:10px; padding:8px 9px; font-size:14px; cursor:pointer}
+  .dayGroup{margin-bottom:12px}
+  .dayHead{display:flex; align-items:center; gap:8px; margin:14px 2px 8px}
+  .dayHead b{font-size:13.5px}
+  .dayHead .count{background:#2a3942; border:1px solid var(--line); font-size:11px;
+    padding:2px 9px; border-radius:999px; color:var(--mut)}
+  .logItem{background:var(--bg2); border:1px solid var(--line); border-left:4px solid var(--green);
+    border-radius:12px; padding:10px 11px; margin-bottom:8px}
+  .logItem.ignorado{border-left-color:#5b6b75; opacity:.85}
+  .logItem b.nm{font-size:13.5px} .logItem .msg{font-size:13.5px; margin-top:4px; line-height:1.35; word-break:break-word}
+  .logItem .meta{font-size:11px; color:var(--mut); margin-top:6px; display:flex; gap:8px; flex-wrap:wrap}
+  nav.tabs{position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; z-index:40;
+    background:rgba(17,27,33,.98); border-top:1px solid var(--line);
+    display:grid; grid-template-columns:repeat(4,1fr); padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+  nav.tabs button{background:none; border:0; color:var(--mut); font-size:10.5px; font-weight:800;
+    display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; cursor:pointer; border-radius:10px}
+  nav.tabs button span.i{font-size:20px}
+  nav.tabs button.active{color:var(--green)}
+  .view{display:none} .view.active{display:block; animation:fade .18s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+  .empty{text-align:center; padding:22px 12px; color:var(--mut); font-size:13px}
+  .empty .big{font-size:34px; display:block; margin-bottom:8px}
+  /* overlay alarma */
+  #alarmOverlay{position:fixed; inset:0; z-index:100; display:none;
+    background:radial-gradient(circle at 50% 20%, #4d0f18, #12060a 65%);
+    padding:20px 16px calc(20px + env(safe-area-inset-bottom)); overflow:auto}
+  #alarmOverlay.show{display:block; animation:flash .8s infinite alternate}
+  @keyframes flash{from{box-shadow:inset 0 0 0 4px rgba(255,60,80,.55)} to{box-shadow:inset 0 0 0 8px rgba(255,60,80,.95)}}
+  .alarmCard{max-width:440px; margin:6px auto; background:#1c0d11; border:2px solid #ff4d5e;
+    border-radius:20px; padding:18px; text-align:center}
+  .alarmCard .bell{font-size:46px; animation:ring .5s infinite alternate}
+  @keyframes ring{from{transform:rotate(-12deg)} to{transform:rotate(12deg)}}
+  .alarmCard h2{color:#ffb3bb; font-size:13px; letter-spacing:1px; margin:6px 0}
+  .alarmCard .who{font-size:22px; font-weight:900}
+  .alarmCard .num{color:#ffb3bb; font-weight:800; font-size:15px; margin-top:2px}
+  .alarmCard .bubble{background:#fff; color:#111; border-radius:14px; padding:12px; margin:14px 0;
+    font-size:15px; line-height:1.4; text-align:left}
+  .alarmCard .hora{color:#d99; font-size:12px}
+  /* modal */
+  #modalWrap{position:fixed; inset:0; z-index:90; display:none; background:rgba(0,0,0,.6); padding:18px 14px; overflow:auto}
+  #modalWrap.show{display:block}
+  .modal{max-width:440px; margin:10px auto; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px}
+  #toast{position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:120;
+    background:#0d1a12; border:1px solid #2c7a4b; color:#c9f5d8; padding:10px 14px; border-radius:12px;
+    font-size:13px; font-weight:700; display:none; max-width:92%; text-align:center}
+  pre.code{background:#0d181f; border:1px solid var(--line); border-radius:12px; padding:10px;
+    font-size:11.5px; overflow:auto; white-space:pre-wrap; color:#cfe3d8}
+  details.helpBox{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px}
+  details.helpBox summary{font-weight:800; font-size:13.5px; cursor:pointer}
+  .kbd{background:#0d181f; border:1px solid var(--line); border-radius:6px; padding:1px 7px; font-size:12px}
+  .switchRow{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed #2c3a44}
+  .switchRow:last-child{border-bottom:0}
+  .switchRow input{width:auto; transform:scale(1.25); accent-color:var(--green)}
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🔔</div>
+      <div>
+        <h1>Alarma WhatsApp VIP</h1>
+        <small id="hdrSubEl">Seguimiento de números · móvil</small>
+      </div>
+      <div class="statusPill off" id="statusPillEl"><span class="dot"></span><span id="statusTxtEl">APAGADO</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- MONITOR -->
+    <section class="view active" id="view-monitor">
+      <div class="card">
+        <h2>Vigilancia</h2>
+        <h3 id="vigTitleEl">Activar vigilancia de números VIP</h3>
+        <p class="small mut" style="margin:0 0 10px">
+          Elige los números que quieres vigilar. Todo lo que llegue de esos números
+          se registra con día y hora para darles <b>seguimiento</b>: la app hace sonar una alarma,
+          anuncia por voz el número y el contenido, vibra y lo anota en el registro.
+        </p>
+        <button class="btn big off" id="vigToggleBtn">▶ ACTIVAR VIGILANCIA</button>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost sm grow" id="testAlarmBtn">🔊 Probar alarma</button>
+          <button class="btn ghost sm grow" id="stopAlarmBtn">🔇 Silenciar</button>
+        </div>
+        <p class="tiny mut" id="permNoteEl" style="margin:8px 0 0">Consejo: pulsa Probar alarma una vez para permitir sonido y voz en este móvil.</p>
+      </div>
+
+      <div class="grid4">
+        <div class="stat"><b id="stTodayEl">0</b><span>HOY</span></div>
+        <div class="stat"><b id="stWeekEl">0</b><span>7 DÍAS</span></div>
+        <div class="stat"><b id="stMonthEl">0</b><span>MES</span></div>
+        <div class="stat"><b id="stVipEl">0</b><span>VIP</span></div>
+      </div>
+      <div style="height:12px"></div>
+
+      <div class="card">
+        <h2>Registrar mensaje recibido</h2>
+        <p class="small mut" style="margin:0 0 6px">
+          Anota aquí todo lo que llegue de un número vigilado para darle <b>seguimiento</b>.
+          Nota técnica: los navegadores <b>no pueden leer las notificaciones de otras apps</b>;
+          este registro manual comprueba la alarma y el seguimiento. La detección automática
+          se explica en <b>Ayuda → Modo real</b> (MacroDroid en 5 minutos o código nativo incluido).
+        </p>
+        <label class="lbl" for="simContactSel">Número que escribió</label>
+        <select id="simContactSel"></select>
+        <label class="lbl" for="simNumInput">O escribe un número</label>
+        <input id="simNumInput" inputmode="tel" placeholder="Ej. +34 600 123 456">
+        <label class="lbl" for="simAppSel">App donde llegó</label>
+        <select id="simAppSel"><option value="WhatsApp">WhatsApp</option><option value="Messenger">Messenger</option></select>
+        <label class="lbl" for="simMsgInput">Contenido recibido</label>
+        <textarea id="simMsgInput" rows="2" placeholder="Ej. Hola, ya hice el pago, ¿me confirmas?"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn grow" id="simFireBtn">💬 Registrar mensaje</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost sm grow" id="simVipBtn">🔔 Probar con VIP</button>
+          <button class="btn ghost sm grow" id="simUnknownBtn">Número no vigilado</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Seguimiento</h2>
+        <h3>Números que necesitan atención</h3>
+        <div id="followEl"></div>
+        <p class="tiny mut" style="margin:6px 0 0">Se marcan los vigilados sin mensajes en los últimos <b id="followDaysEl">3</b> días (lo cambias en Ajustes de alarma).</p>
+      </div>
+      <div class="card">
+        <h2>Últimos mensajes</h2>
+        <div id="recentEl"></div>
+        <button class="btn ghost sm" id="gotoLogBtn" style="width:100%; margin-top:6px">Ver registro completo →</button>
+      </div>
+
+      <div class="card">
+        <h2>Ajustes de alarma</h2>
+        <label class="lbl" for="toneSel">Tono de alarma</label>
+        <select id="toneSel">
+          <option value="sirena">🚨 Sirena (fuerte)</option>
+          <option value="urgente">⏰ Urgente (muy fuerte)</option>
+          <option value="radar">📡 Radar (beeps)</option>
+          <option value="campana">🔔 Campana (suave)</option>
+        </select>
+        <label class="lbl" for="durSel">Duración máxima</label>
+        <select id="durSel">
+          <option value="15">15 segundos</option>
+          <option value="30" selected>30 segundos</option>
+          <option value="60">60 segundos</option>
+          <option value="0">Hasta silenciar manualmente</option>
+        </select>
+        <label class="lbl" for="diasInput">Avisar si un número lleva sin escribir más de…</label>
+        <select id="diasInput">
+          <option value="1">1 día</option>
+          <option value="2">2 días</option>
+          <option value="3">3 días</option>
+          <option value="7">7 días</option>
+          <option value="15">15 días</option>
+        </select>
+        <div style="margin-top:8px">
+          <div class="switchRow"><input type="checkbox" id="setVoiceChk" checked><label for="setVoiceChk" class="small">🗣 Anunciar por voz número + contenido</label></div>
+          <div class="switchRow"><input type="checkbox" id="setVibChk" checked><label for="setVibChk" class="small">📳 Vibrar con la alarma</label></div>
+          <div class="switchRow"><input type="checkbox" id="setNotifChk" checked><label for="setNotifChk" class="small">🔔 Mostrar notificación del sistema</label></div>
+          <div class="switchRow"><input type="checkbox" id="setWakeChk" checked><label for="setWakeChk" class="small">💡 Mantener pantalla encendida vigilando</label></div>
+          <div class="switchRow"><input type="checkbox" id="setIgnChk"><label for="setIgnChk" class="small">🗂 Registrar también números no vigilados</label></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost sm grow" id="permBtn">Dar permisos</button>
+          <button class="btn ghost sm grow" id="installBtn">📲 Instalar app</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTOS -->
+    <section class="view" id="view-contactos">
+      <div class="card">
+        <h2>Clientes VIP vigilados</h2>
+        <h3 id="vipCountEl">0 números en vigilancia</h3>
+        <input id="contactSearchInput" placeholder="🔎 Buscar por nombre o número…" style="margin-bottom:8px">
+        <select id="sortSel" style="margin-bottom:8px"><option value="recientes">Orden: actividad reciente primero</option><option value="nombre">Orden: nombre A–Z</option></select>
+        <div id="contactListEl"></div>
+        <button class="btn" id="addContactBtn" style="margin-top:8px">＋ Añadir número VIP</button>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost sm grow" id="exportContactsBtn">⬇ Contactos</button>
+          <button class="btn ghost sm grow" id="importContactsBtn">⬆ Importar</button>
+        </div>
+        <input type="file" id="importContactsFile" accept="application/json" hidden>
+      </div>
+    </section>
+
+    <!-- REGISTRO -->
+    <section class="view" id="view-registro">
+      <div class="card">
+        <h2>Registro e historial</h2>
+        <h3>Organizado por fecha</h3>
+        <div class="row" style="margin:8px 0">
+          <button class="btn sm grow gmodeBtn" data-m="dia">Día</button>
+          <button class="btn ghost sm grow gmodeBtn" data-m="semana">Semana</button>
+          <button class="btn ghost sm grow gmodeBtn" data-m="mes">Mes</button>
+        </div>
+        <input id="logSearchInput" placeholder="🔎 Buscar por número, nombre o palabra del mensaje…">
+        <div class="grid2" style="margin-top:8px">
+          <div><label class="lbl" for="logDayInput">Filtrar por día</label><input type="date" id="logDayInput"></div>
+          <div><label class="lbl" for="logMonthInput">Filtrar por mes</label><input type="month" id="logMonthInput"></div>
+        </div>
+        <label class="lbl" for="logContactSel">Filtrar por cliente</label>
+        <select id="logContactSel"><option value="">Todos los clientes</option></select>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost sm grow" id="clearFiltersBtn">✖ Limpiar filtros</button>
+          <button class="btn ghost sm grow" id="exportCsvBtn">⬇ Exportar CSV</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn blue sm grow" id="macroImportBtn">⬆ Importar desde MacroDroid</button>
+        </div>
+        <p class="tiny mut" style="margin:4px 0 0">Importa el <span class="kbd">registro.csv</span> que genera la macro (formato <span class="kbd">fecha;numero;mensaje</span>). Solo entran tus números vigilados, sin duplicados.</p>
+        <input type="file" id="macroFileInput" accept=".csv,.txt,text/csv,text/plain" hidden>
+        <div class="row" style="margin-top:8px">
+          <button class="btn danger sm grow" id="wipeLogBtn">🗑 Borrar registro</button>
+          <button class="btn blue sm grow" id="seedBtn">✨ Cargar ejemplo</button>
+        </div>
+      </div>
+      <div id="logGroupsEl"></div>
+    </section>
+
+    <!-- AYUDA -->
+    <section class="view" id="view-ayuda">
+      <div class="card">
+        <h2>¿Cómo funciona?</h2>
+        <h3>Detección por notificaciones, solo WhatsApp</h3>
+        <p class="small">La idea es la de una app nativa Android: un servicio <span class="kbd">NotificationListener</span> escucha las notificaciones del móvil, filtra solo las de <b>WhatsApp y Messenger</b> (<span class="kbd">com.whatsapp</span>, <span class="kbd">com.whatsapp.w4b</span> y <span class="kbd">com.facebook.orca</span>), compara el número con tu lista y, si es uno de tus números, dispara la alarma y lo registra con día y hora para el seguimiento.</p>
+        <p class="small mut">Por seguridad, ningún navegador web puede leer las notificaciones de otras apps. Esta página es tu <b>central de control</b>: aquí configuras VIP, pruebas la alarma y llevas el registro. Abajo tienes 2 caminos para la detección real automática.</p>
+      </div>
+      <div class="card">
+        <h2>Detección real · opción A (5 min, sin programar)</h2>
+        <p class="small"><b>MacroDroid + esta central (recomendado).</b> La detección automática de notificaciones solo puede hacerla una app Android: <b>MacroDroid</b> (gratis) vigila las notificaciones de WhatsApp, hace sonar la alarma y anota cada mensaje en un archivo; esta central lo importa y lo convierte en historial por día, semana y mes.</p>
+        <pre class="code">MACRO 1: WhatsApp VIP -&gt; Registro
+Disparador: Notificación recibida -&gt; Apps: WhatsApp (+ Business)
+Acción 1 (SIEMPRE): Escribir en archivo -&gt;
+  ruta: Documents/WhatsAppVIP/registro.csv, anexar línea:
+  fecha-hora + ";" + título + ";" + texto + ";WhatsApp"
+Acción 2 (SOLO TUS NÚMEROS): alarma a máximo + voz
+  "Nuevo WhatsApp de «título»: «texto»", con restricción
+  "título contiene" por cada número VIP (solo dígitos,
+  ej. 600111222), unidas con O
+
+MACRO 2: duplica la anterior cambiando la App a Messenger
+  y el texto fijo final a ";Messenger". En ambas usa el
+  botón de variables para insertar fecha/hora, título y texto.</pre>
+        <p class="small">Después, en esta central pulsa <b>Registro → Importar desde MacroDroid</b> y elige el <span class="kbd">registro.csv</span> (vale el de WhatsApp, el de Messenger o ambos): verás la vista previa y, al confirmar, <b>solo entran tus números vigilados</b> (los demás se omiten) y sin duplicados aunque importes dos veces.</p>
+        <p class="tiny mut">Consejos: concede a MacroDroid “Acceso a notificaciones”, quítale la optimización de batería para que suene con el móvil bloqueado, y activa el filtro de solo entrantes si el disparador también captura tus propios mensajes.</p>
+      </div>
+      <div class="card">
+        <h2>Detección real · opción B (APK propia, 100% automática)</h2>
+          <p class="small">Incluimos el proyecto Android completo listo para abrir en Android Studio en <span class="kbd">src/android/</span>: manifest, pantalla de VIP, base de datos Room, pantalla de alarma a pantalla completa y servicio <span class="kbd">VipListenerService</span> (filtra WhatsApp, compara tus números, dispara alarma + voz + registro). Guía paso a paso en <span class="kbd">LEEME.md</span>.</p>
+        <div class="row wrap">
+          <button class="btn blue sm" id="viewNativeBtn">📄 Ver código nativo</button>
+          <button class="btn ghost sm" id="dlHelpBtn">📥 Cómo compilar (guía)</button>
+        </div>
+        <p class="tiny mut" style="margin:8px 0 0">Pasos: Android Studio → New Project → pega el servicio → activa “Acceso a notificaciones” → instala el APK en tu móvil. La misma lista VIP y el mismo registro de esta central se reutilizan.</p>
+      </div>
+      <div class="card">
+        <h2>Privacidad</h2>
+        <p class="small mut">Tus números y tu registro se guardan <b>solo en este móvil</b> (almacenamiento local, sin cuentas ni nube). Exporta CSV cuando quieras para tu contabilidad. Ningún dato sale del dispositivo.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="monitor" class="active"><span class="i">📡</span>Monitor</button>
+    <button data-tab="contactos"><span class="i">👥</span>VIP</button>
+    <button data-tab="registro"><span class="i">🗂</span>Registro</button>
+    <button data-tab="ayuda"><span class="i">❓</span>Ayuda</button>
+  </nav>
+</div>
+
+<!-- overlay alarma -->
+<div id="alarmOverlay">
+  <div class="alarmCard">
+    <div class="bell">🚨</div>
+    <h2>NUEVO MENSAJE · <span id="alAppEl">WHATSAPP</span></h2>
+    <div class="who" id="alWhoEl">Cliente</div>
+    <div class="num" id="alNumEl">+00 000 000</div>
+    <div class="bubble"><div id="alMsgEl">Mensaje…</div><div class="hora" id="alHoraEl"></div></div>
+    <div class="grid2">
+      <button class="btn sm" id="alCallBtn">📞 Llamar</button>
+      <button class="btn sm" id="alWaBtn" style="background:#0c3b24; color:#7bf0a4; border:1px solid #1f6b41">💬 WhatsApp</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost big" id="alStopBtn">🔇 SILENCIAR ALARMA</button>
+    </div>
+    <p class="tiny" style="color:#d99" id="alHintEl">La alarma suena hasta que la silencies o acabe la duración.</p>
+  </div>
+</div>
+
+<div id="modalWrap"><div class="modal" id="modalBoxEl"></div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_C="waVip_contacts_v1", LS_L="waVip_logs_v1", LS_S="waVip_settings_v1";
+  function load(k,f){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):f; }catch(e){ return f; } }
+  function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function uid(){ return "id"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function digits(s){ return String(s||"").replace(/\D/g,""); }
+  function normNum(s){ var d=digits(s); if(d.length>11 && (d.indexOf("34")===0)) d=d.slice(2); return d; }
+  function sameNumber(a,b){ a=digits(a); b=digits(b); if(!a||!b) return false; if(a===b) return true;
+    var m=Math.min(a.length,b.length,9); if(m<7) return false;
+    return a.slice(-m)===b.slice(-m); }
+  function fmtHora(ts){ var d=new Date(ts); var h=d.getHours(), m=d.getMinutes();
+    return (h<10?"0"+h:h)+":"+(m<10?"0"+m:m); }
+  function fmtFecha(ts){ var d=new Date(ts); return (d.getDate()<10?"0"+d.getDate():d.getDate())+"/"+
+    ((d.getMonth()+1)<10?"0"+(d.getMonth()+1):(d.getMonth()+1))+"/"+d.getFullYear(); }
+  function fmtHoraSeg(ts){ var d=new Date(ts); function p(n){return (n<10?"0"+n:n);} return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()); }
+  function dayKey(ts){ var d=new Date(ts); function p(n){return (n<10?"0"+n:n);} return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+  function longDayLabel(key){
+    var parts=key.split("-"); var d=new Date(+parts[0],+parts[1]-1,+parts[2]);
+    var now=new Date(); function same(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+    var y=new Date(now); y.setDate(now.getDate()-1);
+    var dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+    var meses=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+    var base=dias[d.getDay()]+" "+d.getDate()+" "+meses[d.getMonth()]+" "+d.getFullYear();
+    if(same(d,now)) return "Hoy · "+base; if(same(d,y)) return "Ayer · "+base; return base;
+  }
+  function monthKey(ts){ var d=new Date(ts); function p(n){return (n<10?"0"+n:n);} return d.getFullYear()+"-"+p(d.getMonth()+1); }
+
+  var contacts=load(LS_C,null), logs=load(LS_L,null), settings=load(LS_S,null);
+  if(!contacts){ contacts=[
+    {id:uid(),nombre:"María (ejemplo)",numero:"+34 600 111 222",activo:true,nota:"Clienta prioritaria"},
+    {id:uid(),nombre:"Taller Ruiz (ejemplo)",numero:"+34 699 333 444",activo:true,nota:"Pedidos urgentes"},
+    {id:uid(),nombre:"Lucía (ejemplo)",numero:"+34 655 444 333",activo:true,nota:"Escribe por Messenger"}
+  ]; save(LS_C,contacts); }
+  if(!logs){ var t=Date.now();
+    logs=[
+      {id:uid(),ts:t-1000*60*42,numero:"+34 600 111 222",nombre:"María (ejemplo)",mensaje:"Hola, ya hice la transferencia, ¿me confirmas el pedido?",tipo:"alerta",app:"WhatsApp"},
+      {id:uid(),ts:t-1000*60*60*5,numero:"+34 699 333 444",nombre:"Taller Ruiz (ejemplo)",mensaje:"Necesito el presupuesto antes de las 6, es urgente",tipo:"alerta",app:"WhatsApp"},
+      {id:uid(),ts:t-1000*60*60*9,numero:"+34 655 444 333",nombre:"Lucía (ejemplo)",mensaje:"Te escribí por Messenger, ¿viste las fotos?",tipo:"alerta",app:"Messenger"},
+      {id:uid(),ts:t-1000*60*60*26,numero:"+34 600 111 222",nombre:"María (ejemplo)",mensaje:"Perfecto, mañana paso a recogerlo",tipo:"alerta",app:"WhatsApp"}
+    ]; save(LS_L,logs); }
+  if(!settings){ settings={vigilancia:false,tono:"sirena",duracion:30,voz:true,vib:true,notif:true,wake:true,guardarIgnorados:false}; save(LS_S,settings); }
+  if(settings.diasAlerta==null){ settings.diasAlerta=3; save(LS_S,settings); }
+  if(settings.agrupar==null){ settings.agrupar="dia"; save(LS_S,settings); }
+
+  var $=function(id){return document.getElementById(id);};
+  var vigToggleBtn=$("vigToggleBtn"), statusPillEl=$("statusPillEl"), statusTxtEl=$("statusTxtEl");
+  var toastEl=$("toast"), toastT=null;
+  function toast(msg){ toastEl.textContent=msg; toastEl.style.display="block";
+    clearTimeout(toastT); toastT=setTimeout(function(){toastEl.style.display="none";},2600); }
+
+  /* ---------- audio alarma ---------- */
+  var AC=null, alarmTimer=null, alarmNodes=[];
+  function ac(){ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); }
+    if(AC.state==="suspended") AC.resume(); return AC; }
+  function beep(freq,t0,dur,type,vol){ var c=ac(); if(!c) return;
+    var o=c.createOscillator(), g=c.createGain(); o.type=type||"square"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol||0.5,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+0.05);
+    alarmNodes.push(o,g); }
+  function pattern(tone){
+    var c=ac(); if(!c) return; var t=c.currentTime+0.05;
+    if(tone==="sirena"){ for(var i=0;i<4;i++){ beep(660,t+i*0.5,0.24,"sawtooth",0.5); beep(880,t+i*0.5+0.25,0.24,"sawtooth",0.5);} return 2.1; }
+    if(tone==="urgente"){ for(var j=0;j<6;j++){ beep(j%2?520:780,t+j*0.32,0.28,"square",0.55);} return 2.1; }
+    if(tone==="radar"){ for(var k=0;k<5;k++){ beep(1050,t+k*0.4,0.12,"sine",0.6);} return 2.1; }
+    for(var m=0;m<3;m++){ beep(660,t+m*0.65,0.3,"triangle",0.55); beep(520,t+m*0.65+0.32,0.3,"triangle",0.5);} return 2.1;
+  }
+  function startAlarm(tone,durSec){
+    stopAlarm(false);
+    var c=ac(); if(!c){ toast("Este móvil bloqueó el audio: toca Probar alarma con la pantalla activa."); return; }
+    function loop(){ alarmNodes=[]; var len=pattern(tone||settings.tono||"sirena"); }
+    loop(); alarmTimer=setInterval(loop,2200);
+    if(durSec&&durSec>0){ setTimeout(function(){ stopAlarm(false); }, durSec*1000); }
+    if(settings.vib && navigator.vibrate){ try{ navigator.vibrate([600,200,600,200,900]); }catch(e){} }
+  }
+  function stopAlarm(quiet){ if(alarmTimer){clearInterval(alarmTimer); alarmTimer=null;}
+    alarmNodes.forEach(function(n){ try{ if(n.stop) n.stop(); else n.disconnect(); }catch(e){} try{ if(n.disconnect) n.disconnect(); }catch(e){} });
+    alarmNodes=[]; try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
+    if(!quiet) hideAlarmOverlay(); }
+  function speak(text){ if(!settings.voz) return; try{
+      if(!("speechSynthesis" in window)) return; speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text); u.lang="es-ES"; u.rate=1.02; u.volume=1;
+      speechSynthesis.speak(u); }catch(e){} }
+
+  /* ---------- overlay ---------- */
+  var alarmOverlay=$("alarmOverlay"), lastAlarm=null;
+  function showAlarmOverlay(entry){
+    lastAlarm=entry;
+    $("alWhoEl").textContent=entry.nombre||"Número vigilado";
+    $("alNumEl").textContent=entry.numero;
+    $("alMsgEl").textContent=entry.mensaje;
+    var ea=entry.app||"WhatsApp";
+    $("alAppEl").textContent=ea.toUpperCase();
+    $("alHoraEl").textContent=ea+" · "+fmtFecha(entry.ts)+" "+fmtHoraSeg(entry.ts);
+    alarmOverlay.classList.add("show");
+    $("alCallBtn").onclick=function(){ window.location.href="tel:"+digits(entry.numero); };
+    $("alWaBtn").onclick=function(){ var d=digits(entry.numero); window.open("https://wa.me/"+d,"_blank"); };
+  }
+  function hideAlarmOverlay(){ alarmOverlay.classList.remove("show"); }
+  $("alStopBtn").onclick=function(){ stopAlarm(false); toast("Alarma silenciada."); };
+
+  /* ---------- vigilancia ---------- */
+  var wakeLock=null;
+  function setVigilancia(on){
+    settings.vigilancia=on; save(LS_S,settings); paintVigilancia();
+    if(on){ ac(); requestPerms(true);
+      if(settings.wake && ("wakeLock" in navigator)){ try{ navigator.wakeLock.request("screen").then(function(l){wakeLock=l;}).catch(function(){});}catch(e){} }
+      toast("Vigilancia ACTIVA: sonará con tus VIP.");
+    } else { if(wakeLock){ try{wakeLock.release();}catch(e){} wakeLock=null; } toast("Vigilancia apagada."); }
+  }
+  function paintVigilancia(){
+    var on=!!settings.vigilancia;
+    statusPillEl.classList.toggle("off",!on); statusTxtEl.textContent=on?"VIGILANDO":"APAGADO";
+    vigToggleBtn.textContent=on?"⏸ PAUSAR VIGILANCIA":"▶ ACTIVAR VIGILANCIA";
+    vigToggleBtn.classList.toggle("off",!on);
+    $("vigTitleEl").textContent=on?"Vigilancia ACTIVA — atenta a tus VIP":"Activar vigilancia de números VIP";
+  }
+  vigToggleBtn.onclick=function(){ setVigilancia(!settings.vigilancia); };
+  $("testAlarmBtn").onclick=function(){ ac(); startAlarm(settings.tono,6);
+    speak("Prueba de alarma. Si escuchas esto, la vigilancia funcionará bien."); };
+  $("stopAlarmBtn").onclick=function(){ stopAlarm(false); };
+  function requestPerms(silent){
+    try{ if(settings.notif && ("Notification" in window) && Notification.permission==="default") Notification.requestPermission(); }catch(e){}
+    try{ if(navigator.vibrate && settings.vib && !silent) navigator.vibrate(80); }catch(e){}
+  }
+  $("permBtn").onclick=function(){ ac(); requestPerms(false); toast("Permisos solicitados: sonido, voz y notificaciones."); };
+
+  var deferredPrompt=null;
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferredPrompt=e; });
+  $("installBtn").onclick=function(){
+    if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){deferredPrompt=null;}); }
+    else toast("En Chrome Android: menú ⋮ → Instalar app / Añadir a pantalla de inicio.");
+  };
+
+  /* ---------- tabs ---------- */
+  var tabBtns=document.querySelectorAll("nav.tabs button");
+  function goto(tab){ tabBtns.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tab")===tab);});
+    document.querySelectorAll(".view").forEach(function(v){v.classList.remove("active");});
+    $("view-"+tab).classList.add("active"); window.scrollTo(0,0); }
+  tabBtns.forEach(function(b){ b.onclick=function(){ goto(b.getAttribute("data-tab")); }; });
+  $("gotoLogBtn").onclick=function(){ goto("registro"); };
+
+  /* ---------- contactos ---------- */
+  function activeVip(){ return contacts.filter(function(c){return c.activo;}); }
+  function findContact(numero){ for(var i=0;i<contacts.length;i++){ if(contacts[i].activo && sameNumber(contacts[i].numero,numero)) return contacts[i]; } return null; }
+  function renderContacts(){
+    var q=($("contactSearchInput").value||"").toLowerCase();
+    var list=contacts.filter(function(c){ return !q || (c.nombre+" "+c.numero).toLowerCase().indexOf(q)>=0; });
+    var mode=($("sortSel")&&$("sortSel").value)||"recientes";
+    if(mode==="nombre"){ list.sort(function(a,b){ return a.nombre.localeCompare(b.nombre); }); }
+    else { list.sort(function(a,b){ return (lastAct(b.numero).ts||0)-(lastAct(a.numero).ts||0); }); }
+    $("vipCountEl").textContent=activeVip().length+" números en vigilancia ("+contacts.length+" guardados)";
+    $("stVipEl").textContent=activeVip().length;
+    var box=$("contactListEl"); box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="empty"><span class="big">👥</span>No hay contactos aquí.<br>Añade tu primer número VIP.</div>'; return; }
+    list.forEach(function(c){
+      var d=document.createElement("div"); d.className="contact";
+      var ini=(c.nombre||"?").trim().charAt(0).toUpperCase()||"?";
+      var la=lastAct(c.numero), st=actStatus(c,la);
+      d.innerHTML='<div class="avatar" style="background:'+(c.activo?"linear-gradient(135deg,#25d366,#128c4b)":"#3a4550")+'">'+esc(ini)+'</div>'+
+        '<div class="grow"><div class="nm">'+esc(c.nombre)+'</div><div class="nb">'+esc(c.numero)+
+        (c.nota?" · "+esc(c.nota):"")+'</div><div class="nb">'+esc(st.line)+'</div>'+
+        '<div style="margin-top:4px"><span class="tag '+(c.activo?"on":"off")+'">'+(c.activo?"● VIGILADO":"○ PAUSADO")+'</span> <span class="tag '+st.cls+'">'+st.txt+'</span></div></div>';
+      var col=document.createElement("div"); col.style.display="flex"; col.style.flexDirection="column"; col.style.gap="6px";
+      function mk(t,fn){ var b=document.createElement("button"); b.className="iconBtn"; b.textContent=t; b.onclick=function(ev){ev.stopPropagation(); fn();}; col.appendChild(b); return b; }
+      mk(c.activo?"⏸":"▶",function(){ c.activo=!c.activo; save(LS_C,contacts); refreshAll(); });
+      mk("💬",function(){ fillSim(c.numero,"Hola, te escribo por el pedido, ¿me confirmas?"); goto("monitor"); fireSimulated(); });
+      mk("✏️",function(){ openContactModal(c); });
+      mk("🗑",function(){ if(confirm("¿Eliminar a "+c.nombre+" ("+c.numero+")?")){ contacts=contacts.filter(function(x){return x.id!==c.id;}); save(LS_C,contacts); refreshAll(); } });
+      d.style.cursor="pointer"; d.onclick=function(){ openContactDetail(c); };
+      d.appendChild(col); box.appendChild(d);
+    });
+  }
+  $("contactSearchInput").oninput=renderContacts;
+  $("sortSel").onchange=renderContacts;
+  $("addContactBtn").onclick=function(){ openContactModal(null); };
+  var modalWrap=$("modalWrap"), modalBox=$("modalBoxEl");
+  function closeModal(){ modalWrap.classList.remove("show"); }
+  modalWrap.onclick=function(e){ if(e.target===modalWrap) closeModal(); };
+  function openContactModal(c){
+    var isNew=!c; c=c||{id:uid(),nombre:"",numero:"",nota:"",activo:true};
+    modalBox.innerHTML='<h3 style="margin:0 0 4px">'+(isNew?"＋ Nuevo número VIP":"✏️ Editar VIP")+'</h3>'+
+      '<p class="small mut" style="margin:0 0 6px">Todo lo que llegue de estos números sonará, se anunciará y se registrará para el seguimiento.</p>'+
+      '<label class="lbl">Nombre del cliente</label><input id="mNomInput" placeholder="Ej. María García" value="'+esc(c.nombre)+'">'+
+      '<label class="lbl">Número de WhatsApp</label><input id="mNumInput" inputmode="tel" placeholder="Ej. +34 600 123 456" value="'+esc(c.numero)+'">'+
+      '<label class="lbl">Nota (opcional)</label><input id="mNotaInput" placeholder="Ej. Pedidos urgentes" value="'+esc(c.nota||"")+'">'+
+      '<div class="switchRow" style="margin-top:8px"><input type="checkbox" id="mActChk" '+(c.activo?"checked":"")+'><label for="mActChk" class="small">Vigilar este número</label></div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn grow" id="mSaveBtn">💾 Guardar</button></div>'+
+      '<button class="btn ghost" id="mCancelBtn" style="margin-top:8px">Cancelar</button>';
+    modalWrap.classList.add("show");
+    $("mCancelBtn").onclick=closeModal;
+    $("mSaveBtn").onclick=function(){
+      var nom=$("mNomInput").value.trim(), num=$("mNumInput").value.trim();
+      if(!nom){ toast("Escribe el nombre del cliente."); return; }
+      if(digits(num).length<6){ toast("Escribe un número válido."); return; }
+      c.nombre=nom; c.numero=num; c.nota=$("mNotaInput").value.trim(); c.activo=$("mActChk").checked;
+      if(isNew) contacts.push(c); save(LS_C,contacts); closeModal(); refreshAll(); toast("VIP guardado: "+nom);
+    };
+  }
+  $("exportContactsBtn").onclick=function(){
+    download("vip-contactos.json",JSON.stringify(contacts,null,2),"application/json"); };
+  $("importContactsBtn").onclick=function(){ $("importContactsFile").click(); };
+  $("importContactsFile").onchange=function(e){
+    var f=e.target.files[0]; if(!f) return; var r=new FileReader();
+    r.onload=function(){ try{ var arr=JSON.parse(r.result); if(arr&&arr.length){
+      arr.forEach(function(x){ if(x&&x.numero) contacts.push({id:uid(),nombre:String(x.nombre||x.numero),numero:String(x.numero),nota:String(x.nota||""),activo:x.activo!==false}); });
+      save(LS_C,contacts); refreshAll(); toast("Contactos importados."); } }catch(err){ toast("Archivo no válido."); } };
+    r.readAsText(f); e.target.value="";
+  };
+  function download(name,content,type){ var b=new Blob([content],{type:type||"text/plain"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name;
+    document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},500); }
+
+  /* ---------- simulador / disparo ---------- */
+  function fillSim(numero,mensaje){ $("simNumInput").value=numero||""; $("simMsgInput").value=mensaje||"";
+    var sel=$("simContactSel"); for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===numero){sel.selectedIndex=i; break;} } }
+  $("simContactSel").onchange=function(){ var v=$("simContactSel").value; if(v && v!=="__manual__") $("simNumInput").value=v; };
+  $("simVipBtn").onclick=function(){ var v=activeVip(); if(!v.length){toast("Añade primero un VIP.");return;}
+    var c=v[Math.floor(Math.random()*v.length)];
+    var msgs=["Hola, ya hice el pago, ¿me confirmas?","¿Sigue disponible? Me urge para hoy","Te acabo de escribir al WhatsApp, revísalo","Confirmo la cita de mañana","Necesito el pedido cuanto antes, gracias"];
+    fillSim(c.numero,msgs[Math.floor(Math.random()*msgs.length)]); fireSimulated(); };
+  $("simUnknownBtn").onclick=function(){ fillSim("+34 612 000 999","Hola, ¿hacen envíos?"); fireSimulated(); };
+  $("simFireBtn").onclick=fireSimulated;
+  function fireSimulated(){
+    var numero=$("simNumInput").value.trim()||$("simContactSel").value||"";
+    if(!numero||numero==="__manual__"){ toast("Elige o escribe el número que responde."); return; }
+    var mensaje=$("simMsgInput").value.trim()||"(sin texto)";
+    var app=($("simAppSel")&&$("simAppSel").value)||"WhatsApp";
+    incomingMessage(numero,mensaje,app);
+  }
+  function incomingMessage(numero,mensaje,app){
+    app=app||"WhatsApp";
+    var c=findContact(numero);
+    if(c){
+      var entry={id:uid(),ts:Date.now(),numero:c.numero,nombre:c.nombre,mensaje:mensaje,tipo:"alerta",app:app};
+      logs.unshift(entry); save(LS_L,logs); refreshLogs(); renderStats(); renderRecent();
+      startAlarm(settings.tono,settings.duracion===0?0:+settings.duracion);
+      speak("Alerta de "+app+". Mensaje de "+c.nombre+", número "+c.numero+". Dice: "+mensaje);
+      showAlarmOverlay(entry);
+      try{ if(settings.notif && ("Notification" in window) && Notification.permission==="granted"){
+        new Notification("💬 "+c.nombre+" ("+c.numero+") · "+app,{body:mensaje}); } }catch(e){}
+    } else {
+      if(settings.guardarIgnorados){
+        logs.unshift({id:uid(),ts:Date.now(),numero:numero,nombre:"No vigilado",mensaje:mensaje,tipo:"ignorado",app:app});
+        save(LS_L,logs); refreshLogs(); renderStats();
+      }
+      toast("Ese número no está en tu lista: no suena ni se registra. Añádelo a VIP para darle seguimiento.");
+    }
+  }
+
+  /* ---------- registro ---------- */
+  function mondayOf(ts){ var d=new Date(ts); var dow=(d.getDay()+6)%7; var m=new Date(d); m.setDate(d.getDate()-dow); m.setHours(0,0,0,0); return m; }
+  function p2(n){ return (n<10?"0"+n:n); }
+  function groupKeyOf(ts){ var m=settings.agrupar||"dia";
+    if(m==="mes") return monthKey(ts);
+    if(m==="semana"){ var mo=mondayOf(ts); return mo.getFullYear()+"-"+p2(mo.getMonth()+1)+"-"+p2(mo.getDate()); }
+    return dayKey(ts); }
+  function groupLabelOf(k){ var m=settings.agrupar||"dia";
+    if(m==="mes"){ var p=k.split("-"); var ml=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+      var nm=ml[+p[1]-1]; return nm.charAt(0).toUpperCase()+nm.slice(1)+" de "+p[0]; }
+    if(m==="semana"){ var q=k.split("-"); var mo=new Date(+q[0],+q[1]-1,+q[2]); var su=new Date(mo); su.setDate(mo.getDate()+6);
+      var ms=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+      return "Semana "+mo.getDate()+" "+ms[mo.getMonth()]+" – "+su.getDate()+" "+ms[su.getMonth()]+" "+su.getFullYear(); }
+    return longDayLabel(k); }
+  function groupIcon(){ var m=settings.agrupar||"dia"; return m==="mes"?"📆":(m==="semana"?"🗓":"📅"); }
+  function paintGroup(){ document.querySelectorAll(".gmodeBtn").forEach(function(b){
+    var on=b.getAttribute("data-m")===(settings.agrupar||"dia");
+    b.className="btn sm grow gmodeBtn"+(on?"":" ghost"); }); }
+  function filteredLogs(){
+    var q=($("logSearchInput").value||"").toLowerCase();
+    var day=$("logDayInput").value, mon=$("logMonthInput").value, cli=$("logContactSel").value;
+    return logs.filter(function(l){
+      if(q && ((l.nombre||"")+" "+(l.numero||"")+" "+(l.mensaje||"")).toLowerCase().indexOf(q)<0) return false;
+      if(day && dayKey(l.ts)!==day) return false;
+      if(mon && monthKey(l.ts)!==mon) return false;
+      if(cli && !sameNumber(l.numero,cli)) return false;
+      return true;
+    });
+  }
+  function refreshLogs(){
+    var list=filteredLogs();
+    var box=$("logGroupsEl"); box.innerHTML="";
+    if(!list.length){ box.innerHTML='<div class="card"><div class="empty"><span class="big">🗂</span>Sin resultados.<br>Prueba a limpiar filtros o simula una respuesta.</div></div>'; return; }
+    var groups={};
+    list.forEach(function(l){ var k=groupKeyOf(l.ts); (groups[k]=groups[k]||[]).push(l); });
+    Object.keys(groups).sort().reverse().forEach(function(k){
+      var g=document.createElement("div"); g.className="dayGroup";
+      g.innerHTML='<div class="dayHead">'+groupIcon()+' <b>'+esc(groupLabelOf(k))+'</b><span class="count">'+groups[k].length+' mensajes</span></div>';
+      groups[k].forEach(function(l){
+        var d=document.createElement("div"); d.className="logItem"+(l.tipo==="ignorado"?" ignorado":"");
+        d.innerHTML='<div><b class="nm">'+esc(l.nombre||"Desconocido")+'</b> <span class="tag '+(l.tipo==="ignorado"?"ign":"on")+'">'+(l.tipo==="ignorado"?"NO VIP":"VIP")+'</span></div>'+
+          '<div class="small mut">'+esc(l.numero)+' · '+esc(l.app||"WhatsApp")+' · '+esc(fmtFecha(l.ts))+' '+esc(fmtHoraSeg(l.ts))+'</div>'+
+          '<div class="msg">'+esc(l.mensaje)+'</div>'+
+          '<div class="meta"><button class="iconBtn" data-a="call">📞</button><button class="iconBtn" data-a="wa">💬</button><button class="iconBtn" data-a="del">🗑</button></div>';
+        d.querySelector('[data-a="call"]').onclick=function(){window.location.href="tel:"+digits(l.numero);};
+        d.querySelector('[data-a="wa"]').onclick=function(){window.open("https://wa.me/"+digits(l.numero),"_blank");};
+        d.querySelector('[data-a="del"]').onclick=function(){ if(confirm("¿Borrar este registro?")){ logs=logs.filter(function(x){return x.id!==l.id;}); save(LS_L,logs); refreshAll(); } };
+        g.appendChild(d);
+      });
+      box.appendChild(g);
+    });
+  }
+  ["logSearchInput","logDayInput","logMonthInput","logContactSel"].forEach(function(id){ $(id).addEventListener("input",refreshLogs); $(id).addEventListener("change",refreshLogs); });
+  document.querySelectorAll(".gmodeBtn").forEach(function(b){ b.onclick=function(){ settings.agrupar=b.getAttribute("data-m"); save(LS_S,settings); paintGroup(); refreshLogs(); }; });
+  $("clearFiltersBtn").onclick=function(){ $("logSearchInput").value=""; $("logDayInput").value=""; $("logMonthInput").value=""; $("logContactSel").value=""; refreshLogs(); };
+  $("wipeLogBtn").onclick=function(){ if(confirm("¿Borrar TODO el registro? No se puede deshacer.")){ logs=[]; save(LS_L,logs); refreshAll(); toast("Registro borrado."); } };
+  $("seedBtn").onclick=function(){ if(!logs.length || confirm("¿Añadir mensajes de ejemplo?")){
+    var t=Date.now(); var v=activeVip(); var n1=v[0]?v[0].numero:"+34 600 111 222", m1=v[0]?v[0].nombre:"María";
+    logs.unshift({id:uid(),ts:t-1000*60*7,numero:n1,nombre:m1,mensaje:"Hola, acabo de responder, ¿lo ves con alarma?",tipo:"alerta",app:"WhatsApp"});
+    save(LS_L,logs); refreshAll(); } };
+  var pendingImport=null;
+  function splitFirst2(s,sep){ var a=s.indexOf(sep); if(a<0) return [s];
+    var b=s.indexOf(sep,a+sep.length); if(b<0) return [s.slice(0,a),s.slice(a+sep.length)];
+    return [s.slice(0,a),s.slice(a+sep.length,b),s.slice(b+sep.length)]; }
+  function parseTs(s){ s=String(s||"").trim(); if(!s) return 0;
+    if(/^\d{10,13}$/.test(s)){ var n=+s; if(s.length===10) n*=1000;
+      if(n>946684800000&&n<4102444800000) return n; return 0; }
+    var m=s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(m){ var Y=+m[3]; if(Y<100) Y+=2000; var d=new Date(Y,+m[2]-1,+m[1],+m[4],+m[5],+(+m[6]||0)); return isNaN(d)?0:d.getTime(); }
+    var m2=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(m2){ var d2=new Date(+m2[1],+m2[2]-1,+m2[3],+m2[4],+m2[5],+(+m2[6]||0)); return isNaN(d2)?0:d2.getTime(); }
+    return 0; }
+  function unq(s){ s=String(s||""); if(s.length>=2&&s.charAt(0)==='"'&&s.charAt(s.length-1)==='"') s=s.slice(1,-1); return s.replace(/""/g,'"'); }
+  function parseExportRow(line){
+    var p=line.split(";");
+    if(p.length<7) return null;
+    if(!/^\d{1,2}:\d{2}/.test(p[1].trim())) return null;
+    var app=unq(p[4].trim());
+    if(app!=="WhatsApp"&&app!=="Messenger") return null;
+    var ts=parseTs((unq(p[0])+" "+unq(p[1])).trim());
+    var num=unq(p[3].trim());
+    if(!ts||digits(num).length<6) return null;
+    return {ts:ts,numero:num,nombre:unq(p[2]),mensaje:unq(p.slice(6).join(";").trim()),app:app,aprox:false};
+  }
+  function parseMacroFile(text,fallbackTs){
+    var rows=[], skipped=0, noTime=0;
+    var lines=String(text||"").split(/\r?\n/);
+    for(var i=0;i<lines.length;i++){
+      var line=lines[i].trim(); if(!line) continue;
+      if(i===0&&/numero/i.test(line)&&/mensaj|texto/i.test(line)) continue;
+      var sep=line.indexOf("||")>=0?"||":(line.indexOf(";")>=0?";":",");
+      var parts=line.split(sep);
+      var exp=parseExportRow(line);
+      if(exp){ rows.push(exp); continue; }
+      var tsS="", numS="", msgS="", appF="WhatsApp";
+      if(parts.length>=3){ tsS=parts[0].trim(); numS=parts[1].trim(); var rest=parts.slice(2);
+        var ma=rest[rest.length-1].trim().toLowerCase();
+        if(rest.length>=2&&(ma==="whatsapp"||ma==="messenger")){ appF=rest[rest.length-1].trim(); msgS=rest.slice(0,-1).join(sep).trim(); }
+        else { msgS=rest.join(sep).trim(); } }
+      else if(parts.length===2){ numS=parts[0].trim(); msgS=parts[1].trim(); }
+      else { skipped++; continue; }
+      var ts=parseTs(tsS), aprox=false; if(!ts){ ts=fallbackTs; noTime++; aprox=true; }
+      if(digits(numS).length<6||!msgS){ skipped++; continue; }
+      rows.push({ts:ts,numero:numS,mensaje:msgS,aprox:aprox,app:appF});
+    }
+    return {rows:rows,skipped:skipped,noTime:noTime};
+  }
+  $("macroImportBtn").onclick=function(){ $("macroFileInput").click(); };
+  $("macroFileInput").onchange=function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){
+      var parsed=parseMacroFile(r.result,f.lastModified||Date.now());
+      e.target.value="";
+      if(!parsed.rows.length){ toast("No se reconoció ningún mensaje en ese archivo."); return; }
+      pendingImport=parsed;
+      var prev=parsed.rows.slice(0,3).map(function(x){
+        return '<div class="logItem"><div class="small mut">'+esc(fmtFecha(x.ts))+' '+esc(fmtHoraSeg(x.ts))+' · '+esc(x.numero)+'</div><div class="msg">'+esc(x.mensaje.slice(0,120))+'</div></div>'; }).join("");
+      modalBox.innerHTML='<h3 style="margin:0 0 4px">⬆ Importar desde MacroDroid</h3>'+
+        '<p class="small">Se detectaron <b>'+parsed.rows.length+'</b> mensajes'+(parsed.skipped?' ('+parsed.skipped+' líneas no válidas se omiten)':'')+'.'+(parsed.noTime?' <b>'+parsed.noTime+'</b> sin hora: se usa la hora de importación.':'')+' Solo se guardan tus números vigilados.</p>'+
+        prev+
+        '<div class="row" style="margin-top:10px"><button class="btn grow" id="mImpOkBtn">✓ Importar</button></div>'+
+        '<button class="btn ghost" id="mImpNoBtn" style="margin-top:8px">Cancelar</button>';
+      modalWrap.classList.add("show");
+      $("mImpNoBtn").onclick=function(){ pendingImport=null; closeModal(); };
+      $("mImpOkBtn").onclick=function(){ var p=pendingImport; pendingImport=null; if(!p){ closeModal(); return; } doMacroImport(p); closeModal(); };
+    };
+    r.readAsText(f);
+  };
+  function doMacroImport(parsed){
+    if(!parsed||!parsed.rows||!parsed.rows.length){ toast("Nada que importar."); return; }
+    var have={}; logs.forEach(function(l){ have[l.ts+"|"+digits(l.numero)+"|"+l.mensaje]=1; });
+    var add=0, omit=0;
+    parsed.rows.forEach(function(x){
+      var c=findContact(x.numero);
+      var key=x.ts+"|"+digits(x.numero)+"|"+x.mensaje;
+      if(have[key]) return;
+      if(x.aprox){ var dup=logs.some(function(l){ return sameNumber(l.numero,x.numero)&&l.mensaje===x.mensaje&&Math.abs(l.ts-x.ts)<3600*1000; }); if(dup) return; }
+      if(!c){ if(!settings.guardarIgnorados){ omit++; return; } }
+      logs.push({id:uid(),ts:x.ts,numero:c?c.numero:x.numero,nombre:c?c.nombre:"No vigilado",mensaje:x.mensaje,tipo:c?"alerta":"ignorado",app:x.app||"WhatsApp"});
+      have[key]=1; add++;
+    });
+    logs.sort(function(a,b){ return b.ts-a.ts; }); save(LS_L,logs); refreshAll();
+    toast("Importados "+add+" mensajes"+(omit?" ("+omit+" no vigilados se omitieron)":"")+".");
+  }
+  $("exportCsvBtn").onclick=function(){
+    var rows=[["fecha","hora","nombre","numero","app","tipo","mensaje"]];
+    filteredLogs().slice().reverse().forEach(function(l){
+      rows.push([fmtFecha(l.ts),fmtHoraSeg(l.ts),'"'+String(l.nombre||"").replace(/"/g,'""')+'"',
+        '"'+String(l.numero||"").replace(/"/g,'""')+'"',l.app||"WhatsApp",l.tipo||"alerta",'"'+String(l.mensaje||"").replace(/"/g,'""')+'"']); });
+    download("registro-whatsapp-vip.csv",rows.map(function(r){return r.join(";");}).join("\n"),"text/csv");
+    toast("CSV exportado: "+(rows.length-1)+" filas.");
+  };
+
+  function lastAct(numero){
+    var best=0, n=0;
+    logs.forEach(function(l){ if(l.tipo!=="ignorado"&&sameNumber(l.numero,numero)){ n++; if(l.ts>best) best=l.ts; } });
+    return {ts:best, n:n};
+  }
+  function daysSince(ts){ var a=new Date(); a.setHours(0,0,0,0); var b=new Date(ts); b.setHours(0,0,0,0);
+    return Math.round((a-b)/864e5); }
+  function actStatus(c,la){
+    if(!la.ts) return {cls:c.activo?"warn":"ign", txt:c.activo?"SIN REGISTRO":"SIN DATOS",
+      line:"Aún no llega nada de este número"};
+    var d=daysSince(la.ts), lim=(+settings.diasAlerta||3);
+    var when=(d===0?"Último: hoy "+fmtHora(la.ts):(d===1?"Último: ayer "+fmtHora(la.ts):"Último: hace "+d+" días"));
+    var line=when+" · "+la.n+(la.n===1?" mensaje":" mensajes");
+    if(!c.activo) return {cls:"ign", txt:(d===0?"HOY":(d===1?"AYER":"HACE "+d+" D")), line:line+" · en pausa"};
+    if(d===0) return {cls:"on", txt:"ACTIVO HOY", line:line};
+    if(d<=lim) return {cls:"warn", txt:"HACE "+d+" D", line:line};
+    return {cls:"off", txt:"REQUIERE SEGUIMIENTO", line:line};
+  }
+  function renderFollow(){
+    var box=$("followEl"); if(!box) return; box.innerHTML="";
+    var lim=(+settings.diasAlerta||3); var fd=$("followDaysEl"); if(fd) fd.textContent=lim;
+    var need=activeVip().filter(function(c){ var la=lastAct(c.numero); return (!la.ts)||daysSince(la.ts)>lim; });
+    if(!need.length){ box.innerHTML='<p class="small" style="margin:0">✅ Todos tus números vigilados tienen actividad reciente. Sabes que están respondiendo.</p>'; return; }
+    need.forEach(function(c){
+      var la=lastAct(c.numero);
+      var sub=la.ts?("Último: hace "+daysSince(la.ts)+" días · "+la.n+" mensajes"):"Sin mensajes todavía";
+      var d=document.createElement("div"); d.className="contact";
+      var ini=(c.nombre||"?").trim().charAt(0).toUpperCase()||"?";
+      d.innerHTML='<div class="avatar" style="background:#6b4d14">'+esc(ini)+'</div>'+
+        '<div class="grow"><div class="nm">'+esc(c.nombre)+'</div><div class="nb">'+esc(c.numero)+' · '+esc(sub)+'</div></div>';
+      var col=document.createElement("div"); col.style.display="flex"; col.style.flexDirection="column"; col.style.gap="6px";
+      function mk(t,fn){ var b=document.createElement("button"); b.className="iconBtn"; b.textContent=t; b.onclick=fn; col.appendChild(b); }
+      mk("👁",function(){ openContactDetail(c); });
+      mk("💬",function(){ fillSim(c.numero,""); goto("monitor"); setTimeout(function(){ $("simMsgInput").focus(); },300); });
+      d.appendChild(col);
+      box.appendChild(d); // tarjeta de seguimiento
+    });
+  }
+  function openContactDetail(c){
+    var la=lastAct(c.numero), st=actStatus(c,la);
+    var hist=logs.filter(function(l){ return sameNumber(l.numero,c.numero); }).slice(0,8);
+    var h='<h3 style="margin:0">'+esc(c.nombre)+'</h3>'+
+      '<p class="small mut" style="margin:4px 0 8px">'+esc(c.numero)+(c.nota?" · "+esc(c.nota):"")+'</p>'+
+      '<p class="small"><span class="tag '+st.cls+'">'+st.txt+'</span> <span class="mut">'+esc(st.line)+'</span></p>';
+    if(hist.length){ h+='<div style="margin:8px 0">'; hist.forEach(function(l){
+      h+='<div class="logItem"><div class="small mut">'+esc(fmtFecha(l.ts))+' '+esc(fmtHoraSeg(l.ts))+'</div><div class="msg">'+esc(l.mensaje)+'</div></div>'; }); h+='</div>'; }
+    else { h+='<p class="small mut">Aún no hay mensajes registrados de este número.</p>'; }
+    h+='<div class="grid2"><button class="btn sm" id="dRegBtn">💬 Registrar</button><button class="btn ghost sm" id="dEditBtn">✏️ Editar</button></div>'+
+       '<div class="grid2" style="margin-top:8px"><button class="btn ghost sm" id="dCallBtn">📞 Llamar</button><button class="btn ghost sm" id="dWaBtn">WhatsApp</button></div>'+
+       '<button class="btn ghost" id="dCloseBtn" style="margin-top:8px">Cerrar</button>';
+    modalBox.innerHTML=h; modalWrap.classList.add("show");
+    $("dCloseBtn").onclick=closeModal;
+    $("dCallBtn").onclick=function(){ window.location.href="tel:"+digits(c.numero); };
+    $("dWaBtn").onclick=function(){ window.open("https://wa.me/"+digits(c.numero),"_blank"); };
+    $("dEditBtn").onclick=function(){ openContactModal(c); };
+    $("dRegBtn").onclick=function(){ closeModal(); fillSim(c.numero,""); goto("monitor"); setTimeout(function(){ $("simMsgInput").focus(); },300); };
+  }
+  function renderStats(){
+    var now=new Date(); function sod(d){var x=new Date(d);x.setHours(0,0,0,0);return x.getTime();}
+    var t0=sod(now), w0=t0-6*864e5, m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+    var c=0,w=0,m=0;
+    logs.forEach(function(l){ if(l.tipo==="ignorado")return; if(l.ts>=t0)c++; if(l.ts>=w0)w++; if(l.ts>=m0)m++; });
+    $("stTodayEl").textContent=c; $("stWeekEl").textContent=w; $("stMonthEl").textContent=m;
+  }
+  function renderRecent(){
+    var box=$("recentEl"); box.innerHTML="";
+    var last=logs.filter(function(l){return l.tipo!=="ignorado";}).slice(0,3);
+    if(!last.length){ box.innerHTML='<p class="small mut">Aún no hay alertas. Simula una respuesta arriba.</p>'; return; }
+    last.forEach(function(l){
+      var d=document.createElement("div"); d.className="logItem";
+      d.innerHTML='<div><b class="nm">'+esc(l.nombre)+'</b></div><div class="small mut">'+esc(l.numero)+' · '+esc(fmtFecha(l.ts))+' '+esc(fmtHora(l.ts))+'</div><div class="msg">'+esc(l.mensaje)+'</div>';
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------- ajustes ---------- */
+  function paintSettings(){ $("toneSel").value=settings.tono; $("durSel").value=String(settings.duracion); $("diasInput").value=String(+settings.diasAlerta||3);
+    $("setVoiceChk").checked=!!settings.voz; $("setVibChk").checked=!!settings.vib;
+    $("setNotifChk").checked=!!settings.notif; $("setWakeChk").checked=!!settings.wake; $("setIgnChk").checked=!!settings.guardarIgnorados; }
+  $("toneSel").onchange=function(){settings.tono=this.value;save(LS_S,settings);};
+  $("durSel").onchange=function(){settings.duracion=+this.value;save(LS_S,settings);};
+  $("diasInput").onchange=function(){settings.diasAlerta=+this.value;save(LS_S,settings);renderFollow();renderContacts();};
+  $("setVoiceChk").onchange=function(){settings.voz=this.checked;save(LS_S,settings);};
+  $("setVibChk").onchange=function(){settings.vib=this.checked;save(LS_S,settings);};
+  $("setNotifChk").onchange=function(){settings.notif=this.checked;save(LS_S,settings);};
+  $("setWakeChk").onchange=function(){settings.wake=this.checked;save(LS_S,settings);};
+  $("setIgnChk").onchange=function(){settings.guardarIgnorados=this.checked;save(LS_S,settings);};
+
+  /* ---------- ayuda botones ---------- */
+  $("viewNativeBtn").onclick=function(){
+    modalBox.innerHTML='<h3 style="margin:0 0 6px">📄 Servicio nativo Android</h3>'+
+    '<p class="small mut">Proyecto completo en <span class="kbd">src/android/</span> (manifest, VIP, base de datos y alarma). Extracto del detector:</p>'+
+    '<pre class="code">class VipListenerService : NotificationListenerService() {\n  override fun onNotificationPosted(sbn: StatusBarNotification) {\n    if (sbn.packageName != "com.whatsapp"\n     && sbn.packageName != "com.whatsapp.w4b") return\n    val title = extras.getString("android.title") // número / nombre\n    val text = extras.getCharSequence("android.text") // contenido\n    if (isVip(title) || isVip(text)) {\n      sonarAlarma(title, text)  // + TTS + guardar en Room\n    }\n  }\n}</pre>'+
+    '<p class="small">Permisos: <span class="kbd">BIND_NOTIFICATION_LISTENER_SERVICE</span>, activar “Acceso a notificaciones” en Ajustes. Guía completa en <span class="kbd">src/android/LEEME.md</span>.</p>'+
+    '<button class="btn ghost" id="mCloseBtn">Cerrar</button>';
+    modalWrap.classList.add("show"); $("mCloseBtn").onclick=closeModal;
+  };
+  $("dlHelpBtn").onclick=function(){
+    download("como-compilar-apk.txt",
+"ALARMA WHATSAPP VIP - COMPILAR APK NATIVA\n\n1) Instala Android Studio.\n2) New Project > No Activity > nombre: WhatsappVipAlarm, paquete: com.tuempresa.whavip, minSdk 26.\n3) Copia src/android/VipListenerService.kt a app/src/main/java/.../VipListenerService.kt\n4) Añade el <service> al AndroidManifest (ver LEEME.md).\n5) Añade pantalla de lista VIP (los mismos contactos de esta central) + Room para el registro.\n6) Run en tu móvil, concede 'Acceso a notificaciones'.\n7) Build > Build APK para el APK instalable.\n\nAlternativa sin programar: MacroDroid (ver pestaña Ayuda, opción A).\n","text/plain");
+  };
+
+  function renderSimSelect(){
+    var sel=$("simContactSel"); sel.innerHTML="";
+    var o=document.createElement("option"); o.value="__manual__"; o.textContent="— Elegir VIP —"; sel.appendChild(o);
+    activeVip().forEach(function(c){ var op=document.createElement("option"); op.value=c.numero; op.textContent=c.nombre+" · "+c.numero; sel.appendChild(op); });
+    var lc=$("logContactSel"); var cur=lc.value; lc.innerHTML='<option value="">Todos los clientes</option>';
+    contacts.forEach(function(c){ var op=document.createElement("option"); op.value=c.numero; op.textContent=c.nombre+" · "+c.numero; lc.appendChild(op); });
+    lc.value=cur||"";
+  }
+  function refreshAll(){ renderContacts(); renderSimSelect(); refreshLogs(); renderStats(); renderRecent(); renderFollow(); paintVigilancia(); paintSettings(); paintGroup(); }
+  refreshAll();
+})();
+</script>
